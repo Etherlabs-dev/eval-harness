@@ -21,7 +21,29 @@ def compute_core_metrics(
     y_prob: Optional[np.ndarray] = None,
     threshold: float = 0.5
 ) -> Dict[str, float]:
-        if len(y_true) == 0:
+
+    if len(y_true) == 0:
         raise ValueError('y_true cannot be empty')
+
     tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
 
+    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
+    recall    = tp / (tp + fn) if (tp + fn) > 0 else 0.0
+    f1        = 2 * (precision * recall) / (precision + recall) if (precision + recall) > 0 else 0.0
+    fpr       = fp / (fp + tn) if (fp + tn) > 0 else 0.0
+
+    roc_auc       = roc_auc_score(y_true, y_prob)           if y_prob is not None else None
+    avg_precision = average_precision_score(y_true, y_prob) if y_prob is not None else None
+
+    return {
+        'precision':     float(precision),
+        'recall':        float(recall),
+        'f1':            float(f1),
+        'fpr':           float(fpr),
+        'tn':            int(tn),
+        'fp':            int(fp),
+        'fn':            int(fn),
+        'tp':            int(tp),
+        'roc_auc':       float(roc_auc)       if roc_auc       is not None else None,
+        'avg_precision': float(avg_precision) if avg_precision is not None else None,
+    }
