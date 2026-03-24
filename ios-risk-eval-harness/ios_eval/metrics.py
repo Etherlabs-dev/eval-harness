@@ -60,3 +60,19 @@ def evaluate_threshold_range(
         rows.append(metrics)
 
     return pd.DataFrame(rows).set_index('threshold')
+
+
+
+def find_optimal_threshold(
+    y_true: np.ndarray,
+    y_prob: np.ndarray,
+    metric: str = 'f1'
+) -> Tuple[float, Dict[str, float]]:
+
+    df = evaluate_threshold_range(y_true, y_prob)
+
+    best_threshold = float(df[metric].idxmax())
+    best_metrics   = df.loc[best_threshold].to_dict()
+    best_metrics['threshold'] = best_threshold
+
+    return best_threshold, best_metrics
