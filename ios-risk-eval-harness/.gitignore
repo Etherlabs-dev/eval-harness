@@ -1,3 +1,8 @@
 data/raw/
 venv/
 *.csv
+__pycache__/
+*.pyc
+wandb/
+.history/
+.claude/
