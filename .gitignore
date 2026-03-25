@@ -1,0 +1,45 @@
+# Editor & IDE
+.claude/
+.history/
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+venv/
+env/
+.env
+*.egg-info/
+dist/
+build/
+
+# Data
+*.csv
+data/raw/
+data/processed/
+data/versioned/
+
+# ML experiment tracking
+wandb/
+mlruns/
+.dvc/cache/
+
+# Secrets
+.env
+.env.local
+kaggle.json
+*.key
+*_secret*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Separate projects (managed in their own repos)
+ios-risk-data-foundry/

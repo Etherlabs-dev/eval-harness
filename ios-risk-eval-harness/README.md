@@ -1,4 +1,9 @@
 # IOS Risk — Evaluation Harness
+
+[![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
+[![Project](https://img.shields.io/badge/IntelligenceOS-Project%2001-green)](https://github.com/Etherlabs-dev/eval-harness)
+
 ### Project 01 of IntelligenceOS · Phase 1 · Evaluation Layer
 
 > "You cannot improve what you cannot measure. Every AI lab builds this first internally."
@@ -244,6 +249,18 @@ The evaluation harness built here is the measurement infrastructure that every f
 | 03 — Domain Intelligence Core | Model Families | Upcoming |
 | 04 — Verification System | Governance Layer | Upcoming |
 | 05 — Agent Runtime v1 | Orchestration | 🚀 First Deploy |
+
+---
+
+---
+
+## License
+
+Copyright 2026 Ugo Chukwu / Etherlabs
+
+Licensed under the **Apache License, Version 2.0** — you may use, modify, and distribute this code freely, including for commercial purposes, provided attribution is maintained and the license notice is included.
+
+See the [LICENSE](../LICENSE) file for full terms, or visit [apache.org/licenses/LICENSE-2.0](http://www.apache.org/licenses/LICENSE-2.0).
 
 ---
 
