@@ -247,4 +247,4 @@ The evaluation harness built here is the measurement infrastructure that every f
 
 ---
 
-*Built by [Poche Ether](https://github.com/Etherlabs-dev) · IntelligenceOS v0.1*
+*Built by [Ugo Chukwu](https://github.com/Etherlabs-dev) · IntelligenceOS v0.1*

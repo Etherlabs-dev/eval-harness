@@ -1,0 +1,10 @@
+data/raw/
+data/processed/
+venv/
+*.csv
+__pycache__/
+*.pyc
+.dvc/cache/
+wandb/
+.history/
+.claude/
