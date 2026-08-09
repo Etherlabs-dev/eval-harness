@@ -14,16 +14,21 @@ __pycache__/
 .Python
 venv/
 env/
+.venv/
 .env
 *.egg-info/
 dist/
 build/
+.pytest_cache/
+.ruff_cache/
+.coverage
 
 # Data
 *.csv
 data/raw/
 data/processed/
 data/versioned/
+data/**/*.zip
 
 # ML experiment tracking
 wandb/
@@ -36,6 +41,12 @@ mlruns/
 kaggle.json
 *.key
 *_secret*
+*.pem
+*.p12
+
+# Generated benchmark outputs (the reviewed reference artifact is explicitly allowed)
+results/*
+!results/benchmark.json
 
 # OS
 .DS_Store

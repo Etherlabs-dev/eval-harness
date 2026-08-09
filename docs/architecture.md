@@ -2,121 +2,61 @@
 
 ## Purpose
 
-The evaluation harness exists to answer one question consistently:
+The package compares imbalanced binary classifiers while keeping training, operating-point selection, and
+final evaluation in distinct data boundaries.
 
-> Given the same held-out data, how do different financial-risk models compare under severe class imbalance?
-
-The architecture separates **data preparation**, **model training**, and **evaluation** so future model families can be compared without rewriting the measurement layer.
-
-## Current data flow
+## Runtime flow
 
 ```text
-creditcard.csv
-    ↓
-load_and_prepare_data
-    ├── drop Time
-    ├── scale Amount
-    └── stratified train/test split
-    ↓
-model training scripts
-    ├── Logistic Regression
-    ├── SMOTE + Random Forest
-    └── XGBoost
-    ↓
-predicted probabilities
-    ↓
-threshold evaluation
-    ↓
-core metrics
-    ↓
-comparison report
+CLI + benchmark JSON config
+          ↓
+schema and value validation
+          ↓
+deterministic stratified split
+          ├── train (60%)
+          │     ├── fit Amount scaler
+          │     ├── optional SMOTE for Random Forest
+          │     └── fit estimator
+          ├── validation (20%)
+          │     └── select F1 threshold
+          └── test (20%)
+                └── report selected threshold once
+          ↓
+atomic JSON evidence artifact + console table
 ```
 
-## Current repository shape
+`Time` is dropped because it is an elapsed sequence field rather than an anchored event timestamp. `Amount`
+is scaled using training statistics only. V1-V28 are already PCA-transformed source features.
 
-The implementation is currently nested one level below the repository root:
+## Module boundaries
 
-```text
-eval-harness/
-├── README.md
-├── LICENSE
-└── ios-risk-eval-harness/
-    ├── ios_eval/
-    ├── scripts/
-    ├── tests/
-    ├── results/
-    ├── configs/
-    ├── notebooks/
-    ├── content/
-    └── requirements.txt
-```
+| Module | Responsibility |
+|---|---|
+| `data_loader.py` | File fingerprinting, schema/value validation, deterministic splitting, train-fitted scaling |
+| `metrics.py` | Model-agnostic confusion/ranking metrics, threshold sweep and deterministic tie-breaking |
+| `evaluation.py` | Estimator construction, train-only SMOTE, validation threshold selection, provenance assembly |
+| `report.py` | Atomic JSON serialization and dependency-light text rendering |
+| `cli.py` | Configurable executable entry point |
 
-This nesting is unnecessary for a single-project repository and creates friction for cloning, packaging, CI, imports, and reviewer navigation.
+The deterministic logic lives in Python rather than notebooks or orchestration tools. No n8n workflow exists in
+this repository; adding one would not improve this local benchmark. A future integration may call `ios-eval` from
+n8n for schedules or notifications without moving metric or leakage controls into nodes.
 
-## Target structure
+## Reproducibility contract
 
-The next engineering pass should flatten the implementation while preserving history through Git moves where practical:
+The JSON artifact records:
 
-```text
-eval-harness/
-├── src/
-│   └── ios_eval/
-│       ├── __init__.py
-│       ├── data_loader.py
-│       └── metrics.py
-├── scripts/
-│   ├── run_eval.py
-│   ├── train_smote_rf.py
-│   ├── train_xgboost.py
-│   └── generate_report.py
-├── tests/
-├── results/
-├── configs/
-├── notebooks/
-├── docs/
-├── .github/
-│   └── workflows/
-├── pyproject.toml
-├── Dockerfile
-├── README.md
-└── LICENSE
-```
+- evidence label and claim boundary;
+- dataset filename, source, row/column/class counts, and SHA-256;
+- random seed and exact train/validation/test composition;
+- preprocessing scope and fitted scaler statistics;
+- model types, resolved parameters, imbalance handling, and SMOTE scope;
+- threshold candidate count, selection split/metric, and validation metrics;
+- default and selected-threshold held-out test metrics;
+- Python, platform, and dependency versions;
+- configuration fingerprint and source Git revision.
 
-## Design boundaries
+## Scope boundary
 
-### Data preparation
-
-`data_loader.py` should own deterministic loading, validation, preprocessing, and splitting. It should fail clearly when required columns or the dataset are missing.
-
-### Model training
-
-Training scripts should own model-specific configuration. Shared evaluation logic should not be duplicated across scripts.
-
-### Evaluation
-
-`metrics.py` should remain model-agnostic. It should accept arrays/probabilities and return metrics without knowing which estimator produced them.
-
-### Reporting
-
-The comparison report should serialize results into a machine-readable artifact in addition to printing a table. This lets CI or later IntelligenceOS projects compare against a known benchmark without scraping console text.
-
-## Reproducibility requirements
-
-A portfolio-grade benchmark should make the following explicit:
-
-- Python version;
-- dependency versions;
-- dataset identity/source;
-- random seeds;
-- split strategy;
-- preprocessing steps;
-- model hyperparameters;
-- threshold-selection rule;
-- metric definitions;
-- generated result artifact.
-
-## What should not be added casually
-
-This repository does not need a production API, authentication layer, queue, or distributed runtime merely to look more sophisticated. Its job is evaluation. Production deployment concerns belong in a deployment-oriented IntelligenceOS project.
-
-The strongest version of this repository is a **small, clean, reproducible benchmark package with excellent tests and evidence discipline**.
+The repository intentionally has no web API, database, queue, authentication layer, live network dependency,
+model registry, or production service. Those would add speculative surface without improving benchmark validity.

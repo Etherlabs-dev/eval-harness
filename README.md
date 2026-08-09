@@ -1,240 +1,131 @@
-# IntelligenceOS — Risk Evaluation Harness
+# IntelligenceOS Risk Evaluation Harness
 
-> Reproducible model evaluation infrastructure for imbalanced financial-risk classification.
+> Leakage-safe, reproducible evaluation of imbalanced financial-risk classifiers.
 
-**Status:** Validated Benchmark / Research Prototype  
-**Domain:** Financial Risk · Fraud Detection · Model Evaluation  
-**Project:** IntelligenceOS — Evaluation Layer
+**Evidence status:** Benchmarked Research Prototype
+**Domain:** Financial Risk · Fraud Detection · Model Evaluation
 
-This repository contains the evaluation layer used to compare model families for financial-risk classification under severe class imbalance. It focuses on **measurement discipline**: consistent data preparation, threshold selection, precision/recall trade-offs, and comparable model reporting.
+This repository compares three classical model strategies on the public ULB/Kaggle credit-card fraud
+dataset. It is an engineering and benchmark artifact—not a deployed fraud service, client result, or
+production-performance claim.
 
-It is a public benchmark and engineering artifact. It is **not presented as a production fraud system or a client deployment**.
+## Verified benchmark
 
----
+The execution pass independently reran every model with Python 3.11.15 and the pinned dependencies in
+[`pyproject.toml`](./pyproject.toml). Unlike the earlier result, the corrected workflow selects each F1
+threshold on validation labels and evaluates the chosen operating point once on a held-out test split.
 
-## What this project demonstrates
+| Model | Average Precision | ROC AUC | Precision | Recall | F1 | FP | FN | Validation-selected threshold |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Logistic Regression | 0.7192 | 0.9720 | 0.5526 | 0.8571 | 0.6720 | 68 | 14 | 0.99 |
+| SMOTE + Random Forest | 0.7920 | 0.9768 | 0.7500 | 0.8265 | 0.7864 | 27 | 17 | 0.71 |
+| XGBoost | **0.8756** | 0.9749 | **0.9011** | 0.8367 | **0.8677** | **9** | 16 | 0.54 |
 
-- Reusable evaluation utilities for binary classification
-- Stratified train/test handling for highly imbalanced data
-- Threshold sweeps rather than relying on a default `0.5`
-- Comparison of three model strategies:
-  - Logistic Regression with class weighting
-  - SMOTE + Random Forest
-  - XGBoost with imbalance weighting
-- Precision, recall, F1, false-positive rate, average precision and confusion-matrix counts
-- A repeatable benchmark that later IntelligenceOS models can be measured against
+**Evidence label:** public-dataset benchmark. The machine-readable evidence is
+[`results/benchmark.json`](./results/benchmark.json), including the dataset SHA-256, split details,
+configuration, environment, model parameters, thresholds, and full metrics.
 
-The current implementation lives under [`ios-risk-eval-harness/`](./ios-risk-eval-harness). The repository is being upgraded so the implementation can live cleanly at the repository root without the extra nesting layer.
+The prior `0.8693` XGBoost result used final test labels to select its reporting threshold. Average
+precision itself is threshold-independent, but the old threshold-dependent precision/recall/F1/FP/FN
+figures were not defensible held-out estimates and have been superseded.
 
----
-
-## Benchmark snapshot
-
-The existing project report records the following comparison on the public ULB/Kaggle credit-card fraud dataset:
-
-| Model | Avg. Precision | Precision | Recall | F1 | False Positives | False Negatives | Selected Threshold |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Logistic Regression | 0.7156 | 0.8070 | 0.4694 | 0.5935 | 11 | 52 | 1.00 |
-| SMOTE + Random Forest | 0.8293 | 0.8041 | 0.7959 | 0.8000 | 19 | 20 | 0.85 |
-| XGBoost | **0.8693** | **0.8842** | **0.8571** | **0.8705** | **11** | **14** | 0.35 |
-
-**Evidence label:** public-dataset benchmark. These numbers are not client outcomes and are not claims about production fraud performance.
-
-The benchmark should be reproduced before changing these values. The current full-report entry point is:
-
-```bash
-cd ios-risk-eval-harness
-PYTHONPATH=. python3 scripts/generate_report.py
-```
-
-See [`docs/evidence.md`](./docs/evidence.md) for the claim/evidence policy.
-
----
-
-## Why average precision matters here
-
-The dataset is extremely imbalanced: fraud represents roughly **0.17%** of transactions. A naive classifier can achieve very high accuracy by predicting the majority class almost everywhere.
-
-For that reason, this project treats accuracy as a poor primary metric and focuses instead on:
-
-- **Precision** — how many raised fraud flags are actually fraud
-- **Recall** — how much real fraud is captured
-- **F1** — balance between precision and recall
-- **Average Precision** — ranking quality across the precision/recall curve
-- **False-positive rate** — operational burden placed on legitimate users or reviewers
-- **False negatives** — missed fraud events
-
-The selected operating threshold is therefore part of the evaluation, not an afterthought.
-
----
-
-## Current architecture
+## Leakage controls
 
 ```text
-Public fraud dataset
-        ↓
-Data preparation
-(stratified split + scaling)
-        ↓
-┌─────────────────────────────┐
-│ Model families              │
-│ • Logistic Regression       │
-│ • SMOTE + Random Forest     │
-│ • XGBoost                   │
-└─────────────────────────────┘
-        ↓
-Probability outputs
-        ↓
-Threshold sweep
-        ↓
-Core metrics
-        ↓
-Comparable evaluation report
+creditcard.csv
+    ↓ validate schema, labels, numeric/finite values, and fingerprint
+stratified train / validation / test split (60% / 20% / 20%)
+    ├── train: fit Amount scaler; fit model; apply SMOTE only here for RF
+    ├── validation: select operating threshold by F1
+    └── test: score the selected threshold once
+    ↓
+JSON evidence artifact + console comparison
 ```
 
-The reusable library currently contains:
-
-```text
-ios_eval/
-├── data_loader.py    # deterministic data preparation
-└── metrics.py        # metrics, threshold sweeps, threshold selection
-```
-
-Training/reporting entry points live under `scripts/`.
-
-See [`docs/architecture.md`](./docs/architecture.md) for the current and target repository structure.
-
----
-
-## Repository structure today
-
-```text
-eval-harness/
-├── README.md
-├── LICENSE
-└── ios-risk-eval-harness/
-    ├── ios_eval/
-    │   ├── data_loader.py
-    │   └── metrics.py
-    ├── scripts/
-    ├── results/
-    ├── tests/              # currently needs substantive coverage
-    ├── configs/
-    ├── notebooks/
-    ├── content/
-    └── requirements.txt
-```
-
-The extra nested project directory is historical rather than architectural. A portfolio-grade cleanup should flatten the implementation to the repository root and remove empty placeholder modules/files where they do not serve a real purpose.
-
----
+These boundaries are independently testable. Changing final test labels cannot change the selected
+threshold, scaler metadata records `train_only`, and SMOTE provenance records its train-only scope.
 
 ## Quick start
 
-### 1. Clone
-
 ```bash
-git clone https://github.com/Etherlabs-dev/eval-harness.git
-cd eval-harness/ios-risk-eval-harness
-```
-
-### 2. Create a virtual environment
-
-```bash
-python3 -m venv .venv
+python3.11 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+python -m pip install ".[dev]"
+python -m pip check
+ruff check .
+ruff format --check .
+pytest -q
 ```
 
-### 3. Add the public dataset
+Download the public dataset and place it at `data/raw/creditcard.csv`:
 
-Download the **Credit Card Fraud Detection** dataset from Kaggle (`mlg-ulb/creditcardfraud`) and place:
+```bash
+python -m pip install kaggle
+kaggle datasets download -d mlg-ulb/creditcardfraud -p data/raw --unzip
+```
+
+The verified file has 284,807 rows, 31 columns, and SHA-256:
 
 ```text
-data/raw/creditcard.csv
+76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89
 ```
 
-The dataset is intentionally not committed to Git.
-
-### 4. Run the comparison
+Run all three models:
 
 ```bash
-PYTHONPATH=. python3 scripts/generate_report.py
+ios-eval \
+  --data data/raw/creditcard.csv \
+  --config configs/benchmark.json \
+  --output results/benchmark.json
 ```
 
----
+The macOS XGBoost wheel requires the OpenMP runtime (`brew install libomp`). Linux wheels used by CI and
+the Docker image include their supported runtime path.
 
-## Engineering principles
+## Reproducible checks
 
-### 1. Thresholds are explicit
+```bash
+docker build -t ios-risk-eval:test .
+docker run --rm ios-risk-eval:test
+```
 
-A classifier score is not a business decision. Thresholds are swept and evaluated against the metric being optimized instead of silently accepting `0.5`.
+GitHub Actions runs Python 3.11 dependency validation, Ruff lint/format checks, 32 automated tests, and
+the same test suite inside Docker. The public dataset is intentionally not required for CI and is never
+committed.
 
-### 2. Imbalance is treated as a first-class constraint
+## Repository structure
 
-Each model family addresses imbalance differently so the comparison is about modeling strategy rather than raw accuracy.
+```text
+src/ios_eval/
+├── data_loader.py   # validation, deterministic splits, train-fitted scaling
+├── metrics.py       # metrics, threshold sweeps, deterministic selection
+├── evaluation.py    # model fitting, train-only SMOTE, provenance orchestration
+├── report.py        # atomic JSON serialization and console comparison
+└── cli.py           # ios-eval command
+configs/benchmark.json
+tests/
+results/benchmark.json
+docs/
+pyproject.toml
+Dockerfile
+```
 
-### 3. Evaluation stays separate from training
+The historical nested project wrapper, empty modules/notebooks/config, duplicate leaky scripts, oversized
+environment dump, stale single-model result, and obsolete marketing drafts were removed.
 
-Reusable metric and threshold logic lives in `ios_eval`, while scripts own individual training runs. The target cleanup should preserve this separation while making the package easier to install and test.
+## Evidence boundaries and limitations
 
-### 4. Evidence is labeled
+- One historical public dataset does not establish performance on another processor, geography, product,
+  fraud regime, or live client stream.
+- The selected threshold optimizes validation F1, not a real institution's fraud-loss/review-cost function.
+- This is a single deterministic split, not temporal or out-of-time validation.
+- No calibration, drift monitoring, serving latency, SLA, production deployment, or client outcome is claimed.
+- Average precision measures ranking quality; threshold-dependent metrics describe only this selected operating
+  point and held-out split.
 
-Benchmark results, synthetic experiments, production outcomes and client results are different evidence classes. This repository currently claims only the public benchmark it can reproduce.
-
----
-
-## Reliability and limitations
-
-This is evaluation infrastructure, not a deployed fraud decision service.
-
-Important limitations include:
-
-- the benchmark uses one public historical dataset;
-- the data distribution is not representative of every geography, processor or fraud regime;
-- model calibration and threshold choice can change operational outcomes materially;
-- no live drift monitoring is implemented here;
-- no production latency/SLA claim is made;
-- current test files are placeholders and require substantive implementation;
-- the current dependency file is an oversized environment snapshot rather than a minimal application dependency set.
-
-See [`docs/failure-modes.md`](./docs/failure-modes.md) for the engineering review checklist.
-
----
-
-## Relationship to IntelligenceOS
-
-This repository is the measurement layer for a broader domain-AI build in Finance Ops & Risk.
-
-The core principle is:
-
-**Build the measurement system before claiming improvement.**
-
-Related public work includes the IntelligenceOS Risk Data Foundry, which prepares and validates domain data against this evaluation baseline.
-
----
-
-## Evidence standard
-
-Claims in this repository should be labeled as one of:
-
-- **Implemented** — present in the codebase
-- **Tested** — covered by automated tests
-- **Benchmarked** — reproduced against a named dataset and procedure
-- **Synthetic** — generated or simulated evidence
-- **Production** — verified live-system evidence
-- **Client outcome** — attributable real-world result with permission/evidence
-
-At present, this repository is positioned as a **validated public benchmark / research prototype**, not production software.
-
----
+See [architecture](./docs/architecture.md), [evidence policy](./docs/evidence.md),
+[failure modes](./docs/failure-modes.md), and [benchmark reproduction](./docs/benchmark-reproduction.md).
 
 ## License
 
-Copyright 2026 Ugo Chukwu / Etherlabs.
-
-Licensed under the Apache License, Version 2.0. See [`LICENSE`](./LICENSE).
-
----
-
-Built by **Ugo Chukwu / Etherlabs** as part of IntelligenceOS.
+Copyright 2026 Ugo Chukwu / Etherlabs. Licensed under the Apache License, Version 2.0.
