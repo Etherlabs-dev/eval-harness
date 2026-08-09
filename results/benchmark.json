@@ -1,0 +1,394 @@
+{
+  "claim_boundary": "Not a production or client outcome.",
+  "config": {
+    "models": {
+      "Logistic Regression": {
+        "estimator": {
+          "class_weight": "balanced",
+          "max_iter": 1000,
+          "random_state": 42
+        },
+        "type": "logistic_regression"
+      },
+      "SMOTE + Random Forest": {
+        "estimator": {
+          "class_weight": "balanced",
+          "max_depth": 10,
+          "n_estimators": 100,
+          "n_jobs": 1,
+          "random_state": 42
+        },
+        "smote": {
+          "k_neighbors": 5,
+          "random_state": 42
+        },
+        "type": "smote_random_forest"
+      },
+      "XGBoost": {
+        "estimator": {
+          "eval_metric": "aucpr",
+          "learning_rate": 0.1,
+          "max_depth": 6,
+          "n_estimators": 200,
+          "n_jobs": 1,
+          "random_state": 42,
+          "scale_pos_weight": "train_class_ratio",
+          "tree_method": "hist",
+          "verbosity": 0
+        },
+        "type": "xgboost"
+      }
+    },
+    "random_state": 42,
+    "test_size": 0.2,
+    "threshold_metric": "f1",
+    "threshold_step": 0.01,
+    "validation_size": 0.2
+  },
+  "config_sha256": "d481e6e5cc1f3b4ff8e95014632be1e78e2471986b04f516b7d5c059c820af55",
+  "dataset": {
+    "class_counts": {
+      "0": 284315,
+      "1": 492
+    },
+    "columns": [
+      "Time",
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount",
+      "Class"
+    ],
+    "dataset": {
+      "filename": "creditcard.csv",
+      "sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+      "source": "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud"
+    },
+    "features": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5",
+      "V6",
+      "V7",
+      "V8",
+      "V9",
+      "V10",
+      "V11",
+      "V12",
+      "V13",
+      "V14",
+      "V15",
+      "V16",
+      "V17",
+      "V18",
+      "V19",
+      "V20",
+      "V21",
+      "V22",
+      "V23",
+      "V24",
+      "V25",
+      "V26",
+      "V27",
+      "V28",
+      "Amount"
+    ],
+    "preprocessing": {
+      "dropped_columns": [
+        "Time"
+      ],
+      "scaler": {
+        "columns": [
+          "Amount"
+        ],
+        "fit_scope": "train_only",
+        "mean": [
+          87.63173996243044
+        ],
+        "scale": [
+          243.8004485588741
+        ]
+      }
+    },
+    "rows": 284807,
+    "split": {
+      "class_counts": {
+        "test": {
+          "0": 56864,
+          "1": 98
+        },
+        "train": {
+          "0": 170588,
+          "1": 295
+        },
+        "validation": {
+          "0": 56863,
+          "1": 99
+        }
+      },
+      "random_state": 42,
+      "rows": {
+        "test": 56962,
+        "train": 170883,
+        "validation": 56962
+      },
+      "strategy": "stratified_train_validation_test",
+      "test_size": 0.2,
+      "validation_size": 0.2
+    }
+  },
+  "environment": {
+    "dependencies": {
+      "imbalanced-learn": "0.14.1",
+      "numpy": "2.4.3",
+      "pandas": "3.0.1",
+      "scikit-learn": "1.8.0",
+      "xgboost": "3.2.0"
+    },
+    "implementation": "CPython",
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.11.15"
+  },
+  "evidence_label": "public_dataset_benchmark",
+  "generated_at_utc": "2026-08-09T03:52:23.002972+00:00",
+  "git_revision": "6be18ab2474361e0267e1af16a9588de1c73d4d5",
+  "models": [
+    {
+      "imbalance_handling": {
+        "smote": null,
+        "smote_fit_scope": null,
+        "training_class_counts_after": {
+          "0": 170588,
+          "1": 295
+        },
+        "training_class_counts_before": {
+          "0": 170588,
+          "1": 295
+        },
+        "training_rows_after": 170883,
+        "training_rows_before": 170883
+      },
+      "name": "Logistic Regression",
+      "parameters": {
+        "class_weight": "balanced",
+        "max_iter": 1000,
+        "random_state": 42
+      },
+      "test_metrics_at_default_threshold": {
+        "average_precision": 0.7192267752904014,
+        "f1": 0.11076540136901057,
+        "fn": 9,
+        "fp": 1420,
+        "fpr": 0.024971862689926842,
+        "precision": 0.058979456593770706,
+        "recall": 0.9081632653061225,
+        "roc_auc": 0.9719772669197111,
+        "tn": 55444,
+        "tp": 89
+      },
+      "test_metrics_at_selected_threshold": {
+        "average_precision": 0.7192267752904014,
+        "f1": 0.672,
+        "fn": 14,
+        "fp": 68,
+        "fpr": 0.0011958356781091727,
+        "precision": 0.5526315789473685,
+        "recall": 0.8571428571428571,
+        "roc_auc": 0.9719772669197111,
+        "tn": 56796,
+        "tp": 84
+      },
+      "threshold_selection": {
+        "candidate_count": 101,
+        "metric": "f1",
+        "selected_threshold": 0.99,
+        "split": "validation",
+        "validation_metrics": {
+          "average_precision": 0.6750977924324548,
+          "f1": 0.6584362139917695,
+          "fn": 19.0,
+          "fp": 64.0,
+          "fpr": 0.0011255121959798111,
+          "precision": 0.5555555555555556,
+          "recall": 0.8080808080808081,
+          "roc_auc": 0.9757402027947022,
+          "threshold": 0.99,
+          "tn": 56799.0,
+          "tp": 80.0
+        }
+      },
+      "type": "logistic_regression"
+    },
+    {
+      "imbalance_handling": {
+        "smote": {
+          "k_neighbors": 5,
+          "random_state": 42
+        },
+        "smote_fit_scope": "train_only",
+        "training_class_counts_after": {
+          "0": 170588,
+          "1": 170588
+        },
+        "training_class_counts_before": {
+          "0": 170588,
+          "1": 295
+        },
+        "training_rows_after": 341176,
+        "training_rows_before": 170883
+      },
+      "name": "SMOTE + Random Forest",
+      "parameters": {
+        "class_weight": "balanced",
+        "max_depth": 10,
+        "n_estimators": 100,
+        "n_jobs": 1,
+        "random_state": 42
+      },
+      "test_metrics_at_default_threshold": {
+        "average_precision": 0.792029901383661,
+        "f1": 0.5754385964912281,
+        "fn": 16,
+        "fp": 105,
+        "fpr": 0.0018465109735509285,
+        "precision": 0.4385026737967914,
+        "recall": 0.8367346938775511,
+        "roc_auc": 0.9767641088511938,
+        "tn": 56759,
+        "tp": 82
+      },
+      "test_metrics_at_selected_threshold": {
+        "average_precision": 0.792029901383661,
+        "f1": 0.7864077669902914,
+        "fn": 17,
+        "fp": 27,
+        "fpr": 0.00047481710748452447,
+        "precision": 0.75,
+        "recall": 0.826530612244898,
+        "roc_auc": 0.9767641088511938,
+        "tn": 56837,
+        "tp": 81
+      },
+      "threshold_selection": {
+        "candidate_count": 101,
+        "metric": "f1",
+        "selected_threshold": 0.71,
+        "split": "validation",
+        "validation_metrics": {
+          "average_precision": 0.7533800259328808,
+          "f1": 0.8,
+          "fn": 23.0,
+          "fp": 15.0,
+          "fpr": 0.00026379192093276823,
+          "precision": 0.8351648351648352,
+          "recall": 0.7676767676767676,
+          "roc_auc": 0.9707407685706404,
+          "threshold": 0.71,
+          "tn": 56848.0,
+          "tp": 76.0
+        }
+      },
+      "type": "smote_random_forest"
+    },
+    {
+      "imbalance_handling": {
+        "smote": null,
+        "smote_fit_scope": null,
+        "training_class_counts_after": {
+          "0": 170588,
+          "1": 295
+        },
+        "training_class_counts_before": {
+          "0": 170588,
+          "1": 295
+        },
+        "training_rows_after": 170883,
+        "training_rows_before": 170883
+      },
+      "name": "XGBoost",
+      "parameters": {
+        "eval_metric": "aucpr",
+        "learning_rate": 0.1,
+        "max_depth": 6,
+        "n_estimators": 200,
+        "n_jobs": 1,
+        "random_state": 42,
+        "scale_pos_weight": 578.264406779661,
+        "tree_method": "hist",
+        "verbosity": 0
+      },
+      "test_metrics_at_default_threshold": {
+        "average_precision": 0.8756165035034519,
+        "f1": 0.8677248677248677,
+        "fn": 16,
+        "fp": 9,
+        "fpr": 0.00015827236916150816,
+        "precision": 0.9010989010989011,
+        "recall": 0.8367346938775511,
+        "roc_auc": 0.9748590981130776,
+        "tn": 56855,
+        "tp": 82
+      },
+      "test_metrics_at_selected_threshold": {
+        "average_precision": 0.8756165035034519,
+        "f1": 0.8677248677248677,
+        "fn": 16,
+        "fp": 9,
+        "fpr": 0.00015827236916150816,
+        "precision": 0.9010989010989011,
+        "recall": 0.8367346938775511,
+        "roc_auc": 0.9748590981130776,
+        "tn": 56855,
+        "tp": 82
+      },
+      "threshold_selection": {
+        "candidate_count": 101,
+        "metric": "f1",
+        "selected_threshold": 0.54,
+        "split": "validation",
+        "validation_metrics": {
+          "average_precision": 0.8043451590721952,
+          "f1": 0.8432432432432431,
+          "fn": 21.0,
+          "fp": 8.0,
+          "fpr": 0.0001406890244974764,
+          "precision": 0.9069767441860465,
+          "recall": 0.7878787878787878,
+          "roc_auc": 0.9631822862570449,
+          "threshold": 0.54,
+          "tn": 56855.0,
+          "tp": 78.0
+        }
+      },
+      "type": "xgboost"
+    }
+  ],
+  "schema_version": 1
+}
